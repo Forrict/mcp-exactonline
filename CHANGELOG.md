@@ -21,6 +21,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Internal planning document (`docs/`); it was not meant for publication.
 
 ### Added
+- Optional HTTPS for the local login server (`npm run auth`): set `EXACT_TLS_CERT` and `EXACT_TLS_KEY` to a PEM certificate and key for `localhost` and use an `https://` redirect URI. `certs/` and `*.pem` are git-ignored.
 - README rewritten as a step-by-step rollout guide (Exact App Center, local and Lambda deployment, troubleshooting).
 - PolyForm Small Business License 1.0.0 (source available; free for companies under 100 people and 1M USD revenue, commercial terms via info@forrict.nl), security policy, contributing guide with contribution licensing terms, CI workflow (typecheck, build, tests, audit) and Dependabot configuration.
 - Unit tests for the signed-token helpers, the OAuth server flow, date normalization and input validation.

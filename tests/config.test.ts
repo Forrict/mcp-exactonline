@@ -27,3 +27,11 @@ test("loadConfig rejects invalid region, division and alias codes", () => {
   assert.throws(() => loadConfig({ ...base, EXACT_DIVISION: "abc" }), /Invalid EXACT_DIVISION/);
   assert.throws(() => loadConfig({ ...base, EXACT_DIVISION_ALIASES: "acme=notanumber" }), /Invalid division code/);
 });
+
+test("loadConfig reads optional TLS cert and key paths", () => {
+  assert.equal(loadConfig(base).tls, undefined);
+  const c = loadConfig({ ...base, EXACT_TLS_CERT: "certs/a.pem", EXACT_TLS_KEY: "certs/a-key.pem" });
+  assert.ok(c.tls?.certPath.endsWith("a.pem"));
+  assert.ok(c.tls?.keyPath.endsWith("a-key.pem"));
+  assert.throws(() => loadConfig({ ...base, EXACT_TLS_CERT: "certs/a.pem" }), /EXACT_TLS_CERT and EXACT_TLS_KEY/);
+});

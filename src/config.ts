@@ -31,6 +31,11 @@ export interface Config {
   divisionAliases: Record<string, number>;
   /** When true, tools that create or modify data are not registered. */
   readOnly: boolean;
+  /**
+   * Optional TLS certificate and key (absolute PEM file paths) for the local
+   * login server. Required when redirectUri uses https.
+   */
+  tls?: { certPath: string; keyPath: string };
 }
 
 /** Expand a leading ~ to the user's home directory and return an absolute path. */
@@ -120,6 +125,18 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     (env.EXACT_READ_ONLY?.trim() || "").toLowerCase()
   );
 
+  const tlsCert = env.EXACT_TLS_CERT?.trim();
+  const tlsKey = env.EXACT_TLS_KEY?.trim();
+  if (Boolean(tlsCert) !== Boolean(tlsKey)) {
+    throw new Error(
+      "Set both EXACT_TLS_CERT and EXACT_TLS_KEY (PEM file paths), or neither."
+    );
+  }
+  const tls =
+    tlsCert && tlsKey
+      ? { certPath: expandPath(tlsCert), keyPath: expandPath(tlsKey) }
+      : undefined;
+
   return {
     // clientId/clientSecret are guaranteed defined by the missing[] check above.
     clientId: clientId!,
@@ -132,5 +149,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     refreshToken,
     divisionAliases,
     readOnly,
+    tls,
   };
 }

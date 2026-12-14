@@ -96,6 +96,7 @@ cp .env.example .env     # then fill in the values below
 | `EXACT_REGION` | | `nl` (default), `be`, `uk`, `de`, `fr`, `es`, `us`. Must match the Exact site you log in to. |
 | `EXACT_DIVISION` | | Division (administration) code; defaults to your current division in Exact |
 | `EXACT_REDIRECT_URI` | | Default `http://localhost:8123/callback`; must equal the URI registered in Step 1 |
+| `EXACT_TLS_CERT`, `EXACT_TLS_KEY` | | PEM certificate and key for `localhost`. Required when `EXACT_REDIRECT_URI` uses `https://`; the login server then runs over HTTPS. Set both or neither. |
 | `EXACT_TOKEN_STORE` | | Token file path, default `~/.mcp-exactonline/tokens.json` |
 | `EXACT_REFRESH_TOKEN` | | Optional bootstrap refresh token (instead of running the login flow) |
 | `EXACT_DIVISION_ALIASES` | | Optional `name=code,...` aliases, e.g. `acme=1234567` |
@@ -109,6 +110,8 @@ npm run auth
 ```
 
 This prints an authorization URL and starts a small local web server on the redirect port. Open the URL, log in to Exact Online (including 2FA), approve the app, and the browser is sent back to `localhost:8123`. The tokens are stored in the token store file (mode 0600) and refreshed automatically from then on.
+
+To use HTTPS for this local callback, create a trusted certificate for `localhost` (for example `mkcert -install` and then `mkcert -cert-file certs/localhost.pem -key-file certs/localhost-key.pem localhost 127.0.0.1`), set `EXACT_REDIRECT_URI=https://localhost:8123/callback`, `EXACT_TLS_CERT=certs/localhost.pem` and `EXACT_TLS_KEY=certs/localhost-key.pem`, and register the same https URI in the App Center. The `certs/` folder is git-ignored; never commit the key.
 
 Exact refresh tokens expire after 30 days without use. If you have not used the server for a month, run `npm run auth` again.
 
